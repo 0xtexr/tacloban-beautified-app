@@ -16,6 +16,8 @@ After the `clinic-app` Supabase Edge Function is deployed, open:
 - Default simultaneous clinic capacity: 3 clients
 - Appointment duration and buffer: configured per service
 - Staff scheduling: weekly shift per weekday, with break windows
+- Time-off and clinic/staff/room schedule blocks
+- Private before/after/healed clinical photo records
 
 These settings are editable by the owner/manager. The database enforces appointment duration, clinic opening hours, 30-minute start grid, artist qualifications, staff shifts and breaks, time off, treatment room conflicts, and maximum simultaneous clinic capacity inside a serialized database trigger. The UI availability preview is advisory; the database is authoritative when saving.
 
@@ -35,7 +37,7 @@ Add the same exact URL under Additional Redirect URLs. This is required for staf
 
 ## First owner login
 
-Use the clinic mailbox `taclobanbeautified@gmail.com` with **First-time owner? Send setup link** on the sign-in screen. Confirm the email and open the link on the same device. The database signup trigger assigns owner role only to this allow-listed mailbox when no active owner exists. If that mailbox is not the correct owner address, change the allow-list before creating the owner account.
+Use the clinic mailbox `taclobanbeautified@gmail.com` with **First-time owner? Send setup code** on the sign-in screen. Confirm the email and open the link on the same device. The database signup trigger assigns owner role only to this allow-listed mailbox when no active owner exists. If that mailbox is not the correct owner address, change the allow-list before creating the owner account.
 
 ## Staff setup
 

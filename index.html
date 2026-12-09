@@ -18,8 +18,8 @@
 <body><div id="root"><div class="auth"><section class="auth-brand"><div class="mark">TB</div><div class="eyebrow">TACLOBAN BEAUTIFIED AESTHETIC CLINIC</div><h1>Beauty care,<br><em>beautifully managed.</em></h1><p>Your private clinic workspace for appointments, client records, treatment history and your team.</p></section><section class="auth-card-wrap"><div class="auth-card"><div class="eyebrow">STAFF ACCESS</div><h2>Preparing your workspace</h2><p class="muted">Loading secure sign-in…</p></div></section></div></div><div id="modalhost"></div>
 <script type="module">
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-const SUPABASE_URL = "__SUPABASE_URL__";
-const SUPABASE_KEY = "__SUPABASE_KEY__";
+const SUPABASE_URL = "https://iksspvdakpicadcvbpog.supabase.co";
+const SUPABASE_KEY = "sb_publishable_6Vf4W-nXv0tGgh6zqydJJw_WhTYxurI";
 const sb = createClient(SUPABASE_URL, SUPABASE_KEY, {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $ = id => document.getElementById(id);
 const state = {user:null,profile:null,settings:null,services:[],clients:[],staff:[],rooms:[],appointments:[],hours:[],timeOff:[],blocks:[],staffServices:[],treatments:[],photos:[],audits:[],appointmentPhotoUrls:[],section:"overview",day:phDate(),modal:"",booking:{},clientSearch:"",serviceSearch:"",staffSchedules:[],selectedTreatment:null,pendingOtp:false,pendingEmail:""};

@@ -1,0 +1,7 @@
+project_id = "iksspvdakpicadcvbpog"
+
+[functions.clinic-app]
+verify_jwt = false
+
+[functions.invite-staff]
+verify_jwt = false

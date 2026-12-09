@@ -16,8 +16,21 @@
 </style>
 </head>
 <body><div id="root"><div class="auth"><section class="auth-brand"><div class="mark">TB</div><div class="eyebrow">TACLOBAN BEAUTIFIED AESTHETIC CLINIC</div><h1>Beauty care,<br><em>beautifully managed.</em></h1><p>Your private clinic workspace for appointments, client records, treatment history and your team.</p></section><section class="auth-card-wrap"><div class="auth-card"><div class="eyebrow">STAFF ACCESS</div><h2>Preparing your workspace</h2><p class="muted">Loading secure sign-in…</p></div></section></div></div><div id="modalhost"></div>
-<script type="module">
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+<script>
+(function () {
+  function showSdkError(message) {
+    const root = document.getElementById("root");
+    if (root) {
+      root.innerHTML = '<div class="auth"><section class="auth-brand"><div class="mark">TB</div><div class="eyebrow">TACLOBAN BEAUTIFIED AESTHETIC CLINIC</div><h1>Beauty care,<br><em>beautifully managed.</em></h1><p>Your private clinic workspace for appointments, client records, treatment history and your team.</p></section><section class="auth-card-wrap"><div class="auth-card"><div class="eyebrow">STAFF ACCESS</div><h2>Connection issue</h2><p class="muted">' + String(message).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])) + '</p><button class="btn primary" style="width:100%;margin-top:20px" onclick="location.reload()">Try again</button></div></section></div>';
+    }
+  }
+
+  window.startClinicApp = function () {
+    const createClient = window.supabase && window.supabase.createClient;
+    if (typeof createClient !== "function") {
+      showSdkError("The secure sign-in library could not be loaded. Please check your internet connection and reload this page.");
+      return;
+    }
 const SUPABASE_URL = "https://iksspvdakpicadcvbpog.supabase.co";
 const SUPABASE_KEY = "sb_publishable_6Vf4W-nXv0tGgh6zqydJJw_WhTYxurI";
 const sb = createClient(SUPABASE_URL, SUPABASE_KEY, {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
@@ -166,5 +179,31 @@ function clientDetails(id){state.selectedClient=getClient(id);sb.from("appointme
 function showTreatment(id){state.selectedTreatment=state.treatments.find(x=>x.id===id);state.modal="treatmentDetails";renderModal();}
 window.signIn=signIn;window.ownerLink=ownerLink;window.sendLoginCode=sendLoginCode;window.verifyLoginCode=verifyLoginCode;window.resetLink=resetLink;window.signOut=signOut;window.go=go;window.toggleMobile=toggleMobile;window.openBooking=openBooking;window.openClient=openClient;window.closeModal=closeModal;window.setBooking=setBooking;window.pickBookingDay=pickBookingDay;window.saveClient=saveClient;window.serviceModal=serviceModal;window.editService=editService;window.saveService=saveService;window.inviteModal=inviteModal;window.scheduleModal=scheduleModal;window.skillsModal=skillsModal;window.sendInvite=sendInvite;window.saveSchedule=saveSchedule;window.saveSkills=saveSkills;window.saveSettings=saveSettings;window.addRoom=addRoom;window.removeRoom=removeRoom;window.toggleBlockTarget=toggleBlockTarget;window.saveClinicBlock=saveClinicBlock;window.removeBlock=removeBlock;window.saveTimeOff=saveTimeOff;window.removeTimeOff=removeTimeOff;window.saveTreatmentPhotos=saveTreatmentPhotos;window.saveBooking=saveBooking;window.viewAppointment=viewAppointment;window.updateAppointmentStatus=updateAppointmentStatus;window.cancelAppointment=cancelAppointment;window.saveTreatment=saveTreatment;window.clientDetails=clientDetails;window.showTreatment=showTreatment;window.searchClients=searchClients;window.shiftDay=shiftDay;window.setToday=setToday;window.pickDay=pickDay;
 sb.auth.onAuthStateChange((event,session)=>{if(event==="PASSWORD_RECOVERY"){const newpass=prompt("Enter your new clinic password (at least 8 characters):");if(newpass&&newpass.length>=8)sb.auth.updateUser({password:newpass}).then(({error})=>toast(error?error.message:"Password updated. Please sign in again."));}});
-boot();
+boot().catch((error) => {
+  console.error("Clinic app startup failed:", error);
+  loginView("Could not start the clinic workspace: " + (error?.message || "Unknown connection error") + ". Please reload and try again.");
+});
+  };
+
+  function loadSdk(url, fallback) {
+    const script = document.createElement("script");
+    script.src = url;
+    script.onload = () => {
+      if (window.supabase && typeof window.supabase.createClient === "function") {
+        window.startClinicApp();
+      } else if (fallback) {
+        loadSdk(fallback, null);
+      } else {
+        showSdkError("The secure sign-in library loaded but did not initialize correctly.");
+      }
+    };
+    script.onerror = () => {
+      if (fallback) loadSdk(fallback, null);
+      else showSdkError("The secure sign-in library could not be downloaded from either provider.");
+    };
+    document.head.appendChild(script);
+  }
+
+  loadSdk("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2", "https://unpkg.com/@supabase/supabase-js@2");
+})();
 </script></body></html>

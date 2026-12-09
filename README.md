@@ -4,9 +4,11 @@ A mobile-friendly staff application for Tacloban Beautified Aesthetic Clinic, ba
 
 ## Live application
 
-After the `clinic-app` Supabase Edge Function is deployed, open:
+The clinic interface is hosted as a static website through GitHub Pages:
 
-`https://iksspvdakpicadcvbpog.supabase.co/functions/v1/clinic-app`
+`https://0xtexr.github.io/tacloban-beautified-app/`
+
+The Supabase Edge Function is reserved for API workloads; Supabase Edge Functions rewrite HTML responses to plain text, so they should not be used to host this interface.
 
 ## Clinic defaults
 
@@ -19,25 +21,30 @@ After the `clinic-app` Supabase Edge Function is deployed, open:
 - Time-off and clinic/staff/room schedule blocks
 - Private before/after/healed clinical photo records
 
-These settings are editable by the owner/manager. The database enforces appointment duration, clinic opening hours, 30-minute start grid, artist qualifications, staff shifts and breaks, time off, treatment room conflicts, and maximum simultaneous clinic capacity inside a serialized database trigger. The UI availability preview is advisory; the database is authoritative when saving.
+The database enforces appointment duration, clinic opening hours, the 30-minute start grid, artist qualifications, staff shifts and breaks, time off, treatment room conflicts, and maximum simultaneous clinic capacity inside a serialized database trigger. The UI availability preview is advisory; the database is authoritative when saving.
 
-## Deploy / update
+## Deployment
 
-The hosted UI is served by the `clinic-app` Edge Function. Its browser code uses the Supabase publishable key only. Private operations are protected by Auth and database RLS. The `invite-staff` Edge Function performs privileged Auth invitations and is authorized by verifying the caller's session and owner/manager role before using the server secret.
+The `.github/workflows/deploy-pages.yml` workflow publishes the root `index.html` to GitHub Pages whenever `main` changes.
+
+One-time repository setup: open **Settings → Pages** and choose **GitHub Actions** under Build and deployment. Then the workflow deploys the site. It uses the Supabase publishable key in browser code only; all private operations remain protected by Auth and database RLS.
+
+The `invite-staff` Edge Function performs privileged Auth invitations and is authorized by verifying the caller's session and owner/manager role before using the server secret. Staff invitation emails redirect to the GitHub Pages website.
 
 Never add a Supabase secret/service-role key to browser code or commit secrets to GitHub.
 
-## One-time Auth URL configuration
+## One-time Supabase Auth URL configuration
 
-In Supabase Dashboard → Authentication → URL Configuration, set the Site URL to:
+In Supabase Dashboard → Authentication → URL Configuration:
 
-`https://iksspvdakpicadcvbpog.supabase.co/functions/v1/clinic-app`
+- Set **Site URL** to `https://0xtexr.github.io/tacloban-beautified-app/`
+- Add `https://0xtexr.github.io/tacloban-beautified-app/` under **Additional Redirect URLs**
 
-Add the same exact URL under Additional Redirect URLs. This is required for staff invitation acceptance and password recovery to return to the app. The owner sign-in code can be verified directly in the app without following a redirect link.
+This is required for staff invitation acceptance and password recovery to return to the website. The owner sign-in code can be verified directly in the app.
 
 ## First owner login
 
-Use the clinic mailbox `taclobanbeautified@gmail.com` with **First-time owner? Send setup code** on the sign-in screen. Confirm the email and open the link on the same device. The database signup trigger assigns owner role only to this allow-listed mailbox when no active owner exists. If that mailbox is not the correct owner address, change the allow-list before creating the owner account.
+Use the clinic mailbox `taclobanbeautified@gmail.com` with **First-time owner? Send setup code** on the sign-in screen. Enter the emailed one-time code. The database signup trigger assigns the owner role only to this allow-listed mailbox when no active owner exists.
 
 ## Staff setup
 
@@ -52,6 +59,6 @@ Use the clinic mailbox `taclobanbeautified@gmail.com` with **First-time owner? S
 
 ## Privacy and security
 
-The public URL serves the static application shell only. Client details, bookings, notes, consent records, photo metadata, and image files are not public. All public-schema tables have RLS enabled. Treatment images use a non-public Storage bucket. Staff roles are stored in `public.profiles`, not user-editable Auth metadata. Use individual staff logins and do not share passwords.
+The public website serves the static application shell only. Client details, bookings, notes, consent records, photo metadata, and image files are not public. All public-schema tables have RLS enabled. Treatment images use a non-public Storage bucket. Staff roles are stored in `public.profiles`, not user-editable Auth metadata. Use individual staff logins and do not share passwords.
 
 This starter is not a substitute for a privacy impact assessment, approved clinic privacy notice, written consent forms, retention schedule, and operational security review under applicable Philippine privacy requirements. Do not enter real health information until the clinic has approved those documents and access roles.

@@ -48,7 +48,7 @@ Deno.serve(async (req: Request) => {
     return json({ error: "An account already exists for this email. Ask the owner to update its access or use a different email." }, 409);
   }
 
-  const { data: invited, error: inviteError } = await admin.auth.admin.inviteUserByEmail(email, { data: { full_name: fullName }, redirectTo: "https://iksspvdakpicadcvbpog.supabase.co/functions/v1/clinic-app" });
+  const { data: invited, error: inviteError } = await admin.auth.admin.inviteUserByEmail(email, { data: { full_name: fullName }, redirectTo: "https://0xtexr.github.io/tacloban-beautified-app/" });
   if (inviteError || !invited.user) return json({ error: inviteError?.message ?? "Invitation could not be sent. Check Auth email delivery settings." }, 400);
   const { error: profileError } = await admin.from("profiles").upsert({ id: invited.user.id, full_name: fullName, email, role, is_active: true }, { onConflict: "id" });
   if (profileError) return json({ error: "Invitation was sent, but the staff profile could not be configured. Contact the clinic owner before the invitee signs in." }, 500);

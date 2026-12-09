@@ -1,28 +1,55 @@
-# Tacloban Beautified PWA
+# Tacloban Beautified Clinic Management System
 
-Responsive, installable Progressive Web App starter for Tacloban Beautified Aesthetic Clinic.
+A mobile-friendly staff application for Tacloban Beautified Aesthetic Clinic, backed by Supabase Auth, Postgres Row Level Security, Realtime, and private Storage.
 
-## Current prototype
-- Mobile-first clinic landing page with pink/white branding
-- Service overview and appointment request UI
+## Live application
+
+After the `clinic-app` Supabase Edge Function is deployed, open:
+
+`https://iksspvdakpicadcvbpog.supabase.co/functions/v1/clinic-app`
+
+## Clinic defaults
+
+- Timezone: `Asia/Manila`
 - Clinic hours: 10:00 AM–6:00 PM
-- 30-minute time slots; prototype capacity of 3 requests per slot
-- Browser-local demo booking storage and staff preview
-- PWA manifest, app icon, and offline shell service worker
+- Appointment start interval: 30 minutes
+- Default simultaneous clinic capacity: 3 clients
+- Appointment duration and buffer: configured per service
+- Staff scheduling: weekly shift per weekday, with break windows
 
-## Important limitations
-This is a **front-end prototype**, not a production booking system. Demo bookings are stored only in the visitor's browser and are not shared with the clinic or other clients. The staff preview has no authentication. Do not collect real client records or health information using this version.
+These settings are editable by the owner/manager. The database enforces appointment duration, clinic opening hours, 30-minute start grid, artist qualifications, staff shifts and breaks, time off, treatment room conflicts, and maximum simultaneous clinic capacity inside a serialized database trigger. The UI availability preview is advisory; the database is authoritative when saving.
 
-Before accepting real bookings, connect a secure hosted database and authentication (for example Supabase), enforce capacity and booking conflicts in the database, implement role-based staff access, privacy notice and consent, backups, and test the system. Never expose a database service-role key in browser code.
+## Deploy / update
 
-## Deploy with GitHub Pages
-1. Open repository **Settings → Pages**.
-2. Under Build and deployment, choose **Deploy from a branch**.
-3. Select branch **main** and folder **/(root)**, then Save.
-4. Wait for GitHub Pages to publish. The site URL will be shown in Settings → Pages.
+The hosted UI is served by the `clinic-app` Edge Function. Its browser code uses the Supabase publishable key only. Private operations are protected by Auth and database RLS. The `invite-staff` Edge Function performs privileged Auth invitations and is authorized by verifying the caller's session and owner/manager role before using the server secret.
 
-## Install
-Visit the published HTTPS URL on Android Chrome or iPhone Safari. Use the browser's **Install app** or **Add to Home Screen** option. PWA installation support and prompts vary by browser and device.
+Never add a Supabase secret/service-role key to browser code or commit secrets to GitHub.
 
-## Local preview
-Run `python -m http.server 8000` in this folder and open `http://localhost:8000`.
+## One-time Auth URL configuration
+
+In Supabase Dashboard → Authentication → URL Configuration, set the Site URL to:
+
+`https://iksspvdakpicadcvbpog.supabase.co/functions/v1/clinic-app`
+
+Add the same exact URL under Additional Redirect URLs. This is required for staff invitation acceptance and password recovery to return to the app. The owner sign-in code can be verified directly in the app without following a redirect link.
+
+## First owner login
+
+Use the clinic mailbox `taclobanbeautified@gmail.com` with **First-time owner? Send setup link** on the sign-in screen. Confirm the email and open the link on the same device. The database signup trigger assigns owner role only to this allow-listed mailbox when no active owner exists. If that mailbox is not the correct owner address, change the allow-list before creating the owner account.
+
+## Staff setup
+
+1. Sign in as owner.
+2. Invite staff from Staff Management. They receive an email invitation.
+3. The staff member accepts the invitation email and returns to the app.
+4. Add their weekly working hours for each day they work.
+5. Add service qualifications for each artist.
+6. Add clinic services and durations/prices.
+7. Optionally add treatment rooms and adjust booking capacity.
+8. Only then start creating real appointments.
+
+## Privacy and security
+
+The public URL serves the static application shell only. Client details, bookings, notes, consent records, photo metadata, and image files are not public. All public-schema tables have RLS enabled. Treatment images use a non-public Storage bucket. Staff roles are stored in `public.profiles`, not user-editable Auth metadata. Use individual staff logins and do not share passwords.
+
+This starter is not a substitute for a privacy impact assessment, approved clinic privacy notice, written consent forms, retention schedule, and operational security review under applicable Philippine privacy requirements. Do not enter real health information until the clinic has approved those documents and access roles.

@@ -4,11 +4,11 @@ A mobile-friendly staff application for Tacloban Beautified Aesthetic Clinic, ba
 
 ## Live application
 
-The clinic interface is hosted as a static website through GitHub Pages:
+The clinic interface is hosted as a static website through GitHub Pages. The old Supabase `clinic-app` URL now redirects browsers to this site:
 
 `https://0xtexr.github.io/tacloban-beautified-app/`
 
-The Supabase Edge Function is reserved for API workloads; Supabase Edge Functions rewrite HTML responses to plain text, so they should not be used to host this interface.
+Supabase Edge Functions rewrite HTML responses to plain text, so the old `clinic-app` function now redirects to GitHub Pages instead of serving the interface.
 
 ## Clinic defaults
 

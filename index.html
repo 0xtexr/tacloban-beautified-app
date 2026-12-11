@@ -203,22 +203,46 @@ boot().catch((error) => {
 });
   };
 
+  let sdkStarted = false;
+  function startSdkIfReady() {
+    if (sdkStarted) return;
+    if (window.supabase && typeof window.supabase.createClient === "function") {
+      sdkStarted = true;
+      window.startClinicApp();
+      return true;
+    }
+    return false;
+  }
+
   function loadSdk(url, fallback) {
     const script = document.createElement("script");
-    script.src = url;
-    script.onload = () => {
-      if (window.supabase && typeof window.supabase.createClient === "function") {
-        window.startClinicApp();
-      } else if (fallback) {
+    let settled = false;
+    let timer;
+    const next = (failedMessage) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      if (startSdkIfReady()) return;
+      script.remove();
+      if (fallback) {
         loadSdk(fallback, null);
       } else {
-        showSdkError("The secure sign-in library loaded but did not initialize correctly.");
+        showSdkError(failedMessage || "The secure sign-in library could not be loaded. Please check your connection, disable any script-blocking extension for this site, and reload.");
       }
     };
-    script.onerror = () => {
-      if (fallback) loadSdk(fallback, null);
-      else showSdkError("The secure sign-in library could not be downloaded from either provider.");
+    script.src = url;
+    script.async = true;
+    script.onload = () => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      if (!startSdkIfReady()) {
+        if (fallback) loadSdk(fallback, null);
+        else showSdkError("The secure sign-in library loaded but did not initialize correctly.");
+      }
     };
+    script.onerror = () => next("The secure sign-in library could not be downloaded.");
+    timer = setTimeout(() => next("The secure sign-in library timed out. Check your internet connection or allow jsdelivr.com and unpkg.com, then reload."), 9000);
     document.head.appendChild(script);
   }
 
